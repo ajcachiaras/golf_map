@@ -18,7 +18,7 @@
   const state = { year: "all", holes: "all", unfinished: false, course: null, round: null, base: "map" };
   let current = [];
   let stats = new Map();
-  let overall = null;
+  let usualGap = null;
 
   // ---------- helpers ----------
   const $ = (sel, el = document) => el.querySelector(sel);
@@ -53,13 +53,34 @@
   // World Handicap System count table for fewer than 20 scores: [differentials used, adjustment].
   const HCP_TABLE = { 3: [1, -2], 4: [1, -1], 5: [1, 0], 6: [2, -1], 7: [2, 0], 8: [2, 0], 9: [3, 0], 10: [3, 0], 11: [3, 0],
     12: [4, 0], 13: [4, 0], 14: [4, 0], 15: [5, 0], 16: [5, 0], 17: [6, 0], 18: [6, 0], 19: [7, 0] };
-  function estHandicap(rs) {
-    const diffs = rs.filter(r => finished(r) && r.diff != null).slice(-20).map(r => r.diff);
+  function hcpFromDiffs(all) {
+    const diffs = all.slice(-20);
     if (diffs.length < 3) return null;
     const [k, adj] = diffs.length >= 20 ? [8, 0] : HCP_TABLE[diffs.length];
-    const best = diffs.sort((a, b) => a - b).slice(0, k);
+    const best = [...diffs].sort((a, b) => a - b).slice(0, k);
     return sum(best) / k + adj;
   }
+  function estHandicap(rs) {
+    return hcpFromDiffs(rs.filter(r => finished(r) && r.diff != null).map(r => r.diff));
+  }
+
+  // Handicap index as it stood before each round, rebuilt from 18Birdies' per-round differentials
+  // (9-hole ones are already scaled to 18). Rounds before the third differential use the first index.
+  {
+    const hist = [];
+    let first = null;
+    for (const r of ALL) {
+      r.hcp = hcpFromDiffs(hist);
+      if (finished(r) && r.diff != null) {
+        hist.push(r.diff);
+        if (first == null && hist.length >= 3) first = hcpFromDiffs(hist);
+      }
+    }
+    for (const r of ALL) if (r.hcp == null) r.hcp = first;
+  }
+  const rated = r => finished(r) && r.diff != null && r.hcp != null;
+  // Strokes over handicap per round, each round weighted by its holes.
+  const gapOf = rs => { const h = sum(rs, r => r.h); return h ? sum(rs, r => (r.diff - r.hcp) * r.h) / h : null; };
 
   function statsFor(rs) {
     const m = new Map();
@@ -80,13 +101,15 @@
       s.best9 = minBy(f9, r => r.tp);
       const hp = sum(s.fin, r => r.hp);
       s.per18 = hp ? (sum(s.fin, r => r.tp) / hp) * 18 : null;
+      s.vsHcp = gapOf(s.fin.filter(rated));
     }
     return m;
   }
 
+  // Color: how a course went against your handicap at the time, compared with your usual gap to it.
   function deltaClass(s) {
-    if (!s || s.per18 == null || overall == null) return "d0";
-    const d = s.per18 - overall;
+    if (!s || s.vsHcp == null || usualGap == null) return "d0";
+    const d = s.vsHcp - usualGap;
     return d <= -4 ? "d1" : d <= -1.5 ? "d2" : d < 1.5 ? "d3" : d < 4 ? "d4" : "d5";
   }
 
@@ -179,11 +202,11 @@
       <ul>
         <li><i class="sw d1"></i>4+ strokes better</li>
         <li><i class="sw d2"></i>1.5–4 better</li>
-        <li><i class="sw d3"></i>About your average</li>
+        <li><i class="sw d3"></i>About your usual</li>
         <li><i class="sw d4"></i>1.5–4 worse</li>
         <li><i class="sw d5"></i>4+ strokes worse</li>
       </ul>
-      <div class="lg-note">Your scoring at each course vs. your overall average, per 18 holes. Bigger dot = more rounds.</div>
+      <div class="lg-note">Each round vs. your handicap at the time, compared with how far over it you usually play (<span id="lg-gap">–</span> strokes). Bigger dot = more rounds.</div>
     </details>`;
   });
 
@@ -346,7 +369,7 @@
     const cells = [];
     if (s.avg18 != null) cells.push(tile("Avg 18 to par", avgPar(s.avgTp18), `${fmt1(s.avg18)} strokes · best ${toPar(s.best18.tp)}`));
     if (s.avg9 != null) cells.push(tile("Avg 9 to par", avgPar(s.avgTp9), `${fmt1(s.avg9)} strokes · best ${toPar(s.best9.tp)}`));
-    if (s.per18 != null && overall != null) cells.push(tile("vs. your avg", toPar1(Math.round((s.per18 - overall) * 10) / 10), "strokes per 18"));
+    if (s.vsHcp != null && usualGap != null) cells.push(tile("vs. handicap", avgPar(s.vsHcp), `you usually ${avgPar(usualGap)}`));
     if (cells.length) h += `<section class="tiles three">${cells.join("")}</section>`;
     h += `<section><h2>Rounds</h2><div class="table-wrap"><table class="rounds">
       <thead><tr><th>Date</th><th>Holes</th><th class="n">Score</th><th class="n">±</th><th class="n">FW</th><th class="n">GIR</th><th class="n">Putts</th></tr></thead>
@@ -405,6 +428,7 @@
         ${stat("Greens in regulation", g ? `${g[0]}/${g[5]} · ${pct(g[0], g[5])}` : "Not tracked", g ? `missed short ${g[3]} · long ${g[4]} · left ${g[1]} · right ${g[2]}` : "")}
         ${stat("Putts", r.putts ?? "Not tracked", r.putts ? `${(r.putts / r.hp).toFixed(2)} per hole` : "")}
         ${stat("Round handicap", r.diff != null ? r.diff.toFixed(1) : "–", r.diff != null ? "from 18Birdies" : "")}
+        ${stat("Handicap then", r.hcp != null ? r.hcp.toFixed(1) : "–", rated(r) ? `this round ${avgPar(r.diff - r.hcp)}` : "estimate")}
       </dl></section>
       ${shots.length ? `<section><h3>Measured shots</h3><ul class="shots">${shots.map(s => `<li><span>Hole ${s[6]}</span><span>${clubName(s[0])}</span><span class="n">${s[1]} yds</span></li>`).join("")}</ul>
         <p class="note"><span class="shot-key"></span>Drawn on the map. Hollow dot is where the shot started.</p></section>` : ""}
@@ -515,9 +539,9 @@
       (state.holes === "all" || r.h === Number(state.holes)) &&
       (state.unfinished || finished(r)));
     stats = statsFor(current);
-    const fin = current.filter(finished);
-    const hp = sum(fin, r => r.hp);
-    overall = hp ? (sum(fin, r => r.tp) / hp) * 18 : null;
+    usualGap = gapOf(current.filter(rated));
+    const lg = $("#lg-gap");
+    if (lg) lg.textContent = avgPar(usualGap);
     renderView();
     renderMarkers();
   }
