@@ -309,7 +309,7 @@
       </section>
       <section>
         <div class="card-head">
-          <h2>${holes}-hole scores</h2>
+          <h2>${holes}-hole scores vs. par</h2>
           <div class="key"><span><i class="k-dot"></i>Round</span><span><i class="k-line"></i><span><span id="trend-win">10</span>-round avg</span></span></div>
         </div>
         <div id="trend" class="trend"></div>
@@ -437,18 +437,19 @@
     const xs = pts.map(r => pd(r.d).getTime());
     let x0 = Math.min(...xs), x1 = Math.max(...xs);
     if (x0 === x1) { x0 -= 15 * 864e5; x1 += 15 * 864e5; }
-    const ys = pts.map(r => r.s);
+    // Plot strokes to par, not total strokes, so courses with a par other than 72 compare fairly.
+    const ys = pts.map(r => r.tp);
     const step = Math.max(...ys) - Math.min(...ys) > 24 ? 10 : 5;
     const y0 = Math.floor((Math.min(...ys) - 1) / step) * step;
     const y1 = Math.ceil((Math.max(...ys) + 1) / step) * step;
     const X = t => m.l + ((t - x0) / (x1 - x0)) * (W - m.l - m.r);
     const Y = v => m.t + ((y1 - v) / (y1 - y0)) * (H - m.t - m.b);
-    const avg = pts.map((_, i) => mean(pts.slice(Math.max(0, i - win + 1), i + 1).map(r => r.s)));
+    const avg = pts.map((_, i) => mean(pts.slice(Math.max(0, i - win + 1), i + 1).map(r => r.tp)));
 
-    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${holes}-hole scores over time, ${pts.length} rounds. The rounds are listed by course below.">`;
+    let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${holes}-hole scores relative to par over time, ${pts.length} rounds. The rounds are listed by course below.">`;
     for (let v = y0; v <= y1; v += step) {
       svg += `<line class="${v === y0 ? "base" : "grid"}" x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}"/>`;
-      svg += `<text class="tick" x="${m.l - 6}" y="${Y(v)}" dy="0.32em" text-anchor="end">${v}</text>`;
+      svg += `<text class="tick" x="${m.l - 6}" y="${Y(v)}" dy="0.32em" text-anchor="end">${toPar(v)}</text>`;
     }
     const months = (x1 - x0) / (30 * 864e5);
     const every = months > 20 ? 6 : months > 8 ? 3 : 1;
@@ -465,7 +466,7 @@
     svg += `<path class="avg" d="${avg.map((v, i) => `${i ? "L" : "M"}${X(xs[i]).toFixed(1)},${Y(v).toFixed(1)}`).join("")}"/>`;
     svg += `<line class="cross" x1="0" x2="0" y1="${m.t}" y2="${H - m.b}" visibility="hidden"/>`;
     pts.forEach((r, i) => {
-      svg += `<circle class="dot${state.round === r ? " sel" : ""}" data-i="${i}" cx="${X(xs[i]).toFixed(1)}" cy="${Y(r.s).toFixed(1)}" r="4"/>`;
+      svg += `<circle class="dot${state.round === r ? " sel" : ""}" data-i="${i}" cx="${X(xs[i]).toFixed(1)}" cy="${Y(r.tp).toFixed(1)}" r="4"/>`;
     });
     svg += `<rect class="hit" x="${m.l - 6}" y="0" width="${W - m.l - m.r + 12}" height="${H}"/></svg>`;
     el.innerHTML = `${svg}<div class="tip" hidden></div>`;
@@ -482,12 +483,12 @@
     const show = i => {
       if (hot >= 0) dots[hot].setAttribute("r", 4);
       hot = i;
-      const r = pts[i], cx = X(xs[i]), cy = Y(r.s);
+      const r = pts[i], cx = X(xs[i]), cy = Y(r.tp);
       dots[i].setAttribute("r", 6);
       cross.setAttribute("x1", cx);
       cross.setAttribute("x2", cx);
       cross.setAttribute("visibility", "visible");
-      tip.innerHTML = `<b>${r.s}</b> (${toPar(r.tp)}) · ${fmtDate(r.d)}<br>${esc(courses[r.c].name)}<br><span class="muted">${win}-round avg ${fmt1(avg[i])}</span>`;
+      tip.innerHTML = `<b>${toPar(r.tp)}</b> (${r.s} on par ${r.s - r.tp}) · ${fmtDate(r.d)}<br>${esc(courses[r.c].name)}<br><span class="muted">${win}-round avg ${toPar1(Math.round(avg[i] * 10) / 10)}</span>`;
       tip.hidden = false;
       const half = tip.offsetWidth / 2;
       tip.style.left = `${Math.min(Math.max(cx, half), W - half)}px`;
