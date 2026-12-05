@@ -1,0 +1,109 @@
+{
+ "Deep Cliff Golf Course": {
+  "lat": 37.3095431,
+  "lon": -122.062866
+ },
+ "Mariners Point Golf Center": {
+  "lat": 37.5731144,
+  "lon": -122.2822187
+ },
+ "Spring Valley Golf Course": {
+  "lat": 37.4519979,
+  "lon": -121.8546765
+ },
+ "Santa Teresa Golf Club": {
+  "lat": 37.2198597,
+  "lon": -121.7767096
+ },
+ "Mountain Branch Golf Club": {
+  "lat": 39.4671475,
+  "lon": -76.3700954
+ },
+ "Corica Park": {
+  "lat": 37.7383729,
+  "lon": -122.2322559
+ },
+ "Stanford Golf Course": {
+  "lat": 37.4238841,
+  "lon": -122.1887456
+ },
+ "Geneva Farm Golf Course": {
+  "lat": 39.6582883,
+  "lon": -76.3960131
+ },
+ "Spyglass Hill Golf Course": {
+  "lat": 36.5852825,
+  "lon": -121.9558125
+ },
+ "Crystal Springs Golf Club": {
+  "lat": 37.5561,
+  "lon": -122.3818
+ },
+ "Paradise Valley Golf Course": {
+  "lat": 38.3006046,
+  "lon": -122.0304667
+ },
+ "Metropolitan Golf Links": {
+  "lat": 37.719715,
+  "lon": -122.1965058
+ },
+ "Presidio Golf Course": {
+  "lat": 37.791628,
+  "lon": -122.4655924
+ },
+ "Headwaters Golf Club": {
+  "lat": 46.9518706,
+  "lon": -95.0414834
+ },
+ "Emerald Hills Golf Course": {
+  "lat": 37.4537062,
+  "lon": -122.2659757
+ },
+ "Pacific Grove Golf Links": {
+  "lat": 36.6308406,
+  "lon": -121.9286007
+ },
+ "Pajaro Valley Golf Club": {
+  "lat": 36.8699218,
+  "lon": -121.7563307
+ },
+ "Boulder Creek Golf & Country Club": {
+  "lat": 37.1549656,
+  "lon": -122.1663352
+ },
+ "The Course at Wente Vineyards": {
+  "lat": 37.6305263,
+  "lon": -121.7527529
+ },
+ "Pine Oaks Golf Club": {
+  "lat": 36.2995235,
+  "lon": -82.3494267,
+  "approx": true
+ },
+ "Poppy Hills Golf Course": {
+  "lat": 36.5847736,
+  "lon": -121.9390026
+ },
+ "Pukalani Country Club": {
+  "lat": 20.8312647,
+  "lon": -156.3467418
+ },
+ "Blackberry Farm Golf club": {
+  "lat": 37.32,
+  "lon": -122.0602
+ },
+ "Bayonet & Black Horse": {
+  "lat": 36.63,
+  "lon": -121.8227
+ },
+ "Ka'anapali Golf Resort": {
+  "lat": 20.931,
+  "lon": -156.6895,
+  "approx": true
+ },
+ "[Closed] Wetlands Golf Club": {
+  "lat": 39.5096,
+  "lon": -76.1641,
+  "approx": true
+ }
+}

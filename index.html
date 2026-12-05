@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golf Map</title>
+  <meta name="description" content="Every round logged in 18Birdies, on a map: courses, scores, trends and measured shots.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='27' rx='9' ry='3' fill='%2384b9f3'/%3E%3Cpath d='M12 4v23' stroke='%23191919' stroke-width='2'/%3E%3Cpath d='M13 4l12 4.5L13 13z' fill='%23ec4647'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="panel">
+      <header class="head">
+        <h1>Golf Map</h1>
+        <p class="sub" id="sub"></p>
+      </header>
+      <div class="filters" role="group" aria-label="Filters">
+        <label class="field">
+          <span class="sr-only">Year</span>
+          <select id="f-year"></select>
+        </label>
+        <div class="seg" id="f-holes" role="group" aria-label="Holes">
+          <button type="button" data-holes="all" aria-pressed="true">All</button>
+          <button type="button" data-holes="18" aria-pressed="false">18 holes</button>
+          <button type="button" data-holes="9" aria-pressed="false">9 holes</button>
+        </div>
+        <label class="check"><input type="checkbox" id="f-unfinished"> Unfinished</label>
+      </div>
+      <div id="view" class="view"></div>
+      <footer class="foot" id="foot"></footer>
+    </aside>
+    <main class="map-wrap">
+      <div id="map" role="region" aria-label="Map of golf courses played"></div>
+    </main>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
