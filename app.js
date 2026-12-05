@@ -30,6 +30,7 @@
   const fmt1 = v => (v == null ? "–" : v.toFixed(1));
   const toPar = v => (v > 0 ? `+${v}` : v === 0 ? "E" : `−${-v}`);
   const toPar1 = v => (v > 0 ? `+${v.toFixed(1)}` : v === 0 ? "E" : `−${(-v).toFixed(1)}`);
+  const avgPar = v => (v == null ? "–" : toPar1(Math.round(v * 10) / 10));
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const pct = (a, b) => `${Math.round((100 * a) / b)}%`;
   const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -73,6 +74,8 @@
       const f18 = s.fin.filter(r => r.h === 18), f9 = s.fin.filter(r => r.h === 9);
       s.avg18 = mean(f18.map(r => r.s));
       s.avg9 = mean(f9.map(r => r.s));
+      s.avgTp18 = mean(f18.map(r => r.tp));
+      s.avgTp9 = mean(f9.map(r => r.tp));
       s.best18 = minBy(f18, r => r.tp);
       s.best9 = minBy(f9, r => r.tp);
       const hp = sum(s.fin, r => r.hp);
@@ -89,8 +92,8 @@
 
   function courseLine(s) {
     const parts = [plural(s.n, "round")];
-    if (s.avg18 != null) parts.push(`avg ${fmt1(s.avg18)} for 18`);
-    if (s.avg9 != null) parts.push(`avg ${fmt1(s.avg9)} for 9`);
+    if (s.avg18 != null) parts.push(`avg ${avgPar(s.avgTp18)} for 18`);
+    if (s.avg9 != null) parts.push(`avg ${avgPar(s.avgTp9)} for 9`);
     return parts.join(" · ");
   }
 
@@ -304,7 +307,7 @@
       <section class="tiles">
         ${tile("Rounds", current.length, state.holes === "all" ? `${n18} × 18 · ${n9} × 9` : "")}
         ${tile("Courses", stats.size)}
-        ${tile(`Avg ${holes}`, fmt1(avg), avgTp == null ? "" : `${toPar1(avgTp)} to par`)}
+        ${tile(`Avg ${holes} to par`, avgPar(avgTp), avg == null ? "" : `${fmt1(avg)} strokes`)}
         ${tile("Handicap", hcp == null ? "–" : hcp.toFixed(1), "estimate")}
       </section>
       <section>
@@ -341,8 +344,8 @@
       </header>`;
     if (!s) return h;
     const cells = [];
-    if (s.avg18 != null) cells.push(tile("Avg 18", fmt1(s.avg18), `best ${s.best18.s} (${toPar(s.best18.tp)})`));
-    if (s.avg9 != null) cells.push(tile("Avg 9", fmt1(s.avg9), `best ${s.best9.s} (${toPar(s.best9.tp)})`));
+    if (s.avg18 != null) cells.push(tile("Avg 18 to par", avgPar(s.avgTp18), `${fmt1(s.avg18)} strokes · best ${toPar(s.best18.tp)}`));
+    if (s.avg9 != null) cells.push(tile("Avg 9 to par", avgPar(s.avgTp9), `${fmt1(s.avg9)} strokes · best ${toPar(s.best9.tp)}`));
     if (s.per18 != null && overall != null) cells.push(tile("vs. your avg", toPar1(Math.round((s.per18 - overall) * 10) / 10), "strokes per 18"));
     if (cells.length) h += `<section class="tiles three">${cells.join("")}</section>`;
     h += `<section><h2>Rounds</h2><div class="table-wrap"><table class="rounds">
